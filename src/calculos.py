@@ -1,48 +1,34 @@
-"""
-calculos.py - Toda la matemática y resolución numérica del tinaco.
-Recibe el diccionario 'p' con los parámetros del sistema.
-"""
-
 import numpy as np
 from scipy.integrate import solve_ivp
 import math
 
 
 def solucion_analitica(p, t_arr):
-    """
-    Calcula la solución exacta h(t) = (sqrt(h0) - (k/2)*t)²
-    para cada valor en el arreglo t_arr.
-    """
-    # Paso 1: raíz de la altura inicial
+    # raíz de la altura inicial
     raiz_h0 = np.sqrt(p["h0"])
 
-    # Paso 2: efecto del tiempo sobre la raíz (parte interior)
+    # efecto del tiempo sobre la raíz 
     interior = raiz_h0 - (p["k"] / 2) * t_arr
 
-    # Paso 3: elevar al cuadrado para obtener h(t)
+    # elevar al cuadrado para obtener h(t)
     h = interior ** 2
 
-    # Paso 4: evitar valores negativos (cuando el tanque ya se vació)
+    # evitar valores negativos (cuando el tanque ya se vació)
     return np.maximum(h, 0)
 
 
 def resolver_edo(p):
-    """
-    Resuelve numéricamente la EDO dh/dt = -k*sqrt(h) con RK45.
-    Retorna (t_arr, h_arr) como arreglos numpy.
-    """
-    # Función EDO anidada — la definimos aquí para que use 'p' directamente
     def edo(t, h):
-        # La EDO de Torricelli: dh/dt = -k * sqrt(h)
+        # Torricelli: dh/dt = -k * sqrt(h)
         return [-p["k"] * np.sqrt(max(h[0], 0))]
 
-    # Evento para detener la integración cuando el tanque se vacíe
+    # detener la integración cuando el tanque se vacíe
     def tanque_vacio(t, h):
         return h[0]
     tanque_vacio.terminal = True
     tanque_vacio.direction = -1
 
-    # Tiempo máximo: un poco más del tiempo teórico
+    # Tiempo máximo
     t_max = p["t_vacio"] * 1.1
 
     sol = solve_ivp(
@@ -60,9 +46,7 @@ def resolver_edo(p):
 
 
 def calcular_caudal(p, h_arr):
-    """
-    Calcula el caudal Q = cd * Ao * sqrt(2 * g * h) en L/min.
-    """
+    Calcula 
     # Caudal en m³/s
     Q_m3s = p["cd"] * p["Ao"] * np.sqrt(2 * p["g"] * np.maximum(h_arr, 0))
 
@@ -73,10 +57,7 @@ def calcular_caudal(p, h_arr):
 
 
 def escenarios_orificio(p):
-    """
-    Compara 3 tamaños de orificio: 1/2", 3/4" y 1".
-    Retorna lista de dicts con los datos para graficar.
-    """
+
     INCH = 0.0254  # 1 pulgada en metros
 
     diametros = [
@@ -89,7 +70,7 @@ def escenarios_orificio(p):
     for escenario in diametros:
         d = escenario["d"]
 
-        # Calcular área y constante k para este diámetro
+        # Calcular área y constante k para el diámetro
         Ao_esc = math.pi * (d / 2) ** 2
         k_esc  = (p["cd"] * Ao_esc / p["AT"]) * math.sqrt(2 * p["g"])
 
@@ -97,7 +78,7 @@ def escenarios_orificio(p):
         t_vacio_s   = 2 * math.sqrt(p["h0"]) / k_esc
         t_vacio_min = t_vacio_s / 60
 
-        # Calcular h(t) analítica para este escenario
+        # Calcular h(t) 
         t_arr = np.linspace(0, t_vacio_s, 500)
         raiz_h0  = math.sqrt(p["h0"])
         interior = raiz_h0 - (k_esc / 2) * t_arr
@@ -115,11 +96,7 @@ def escenarios_orificio(p):
 
 
 def simular_consumo_hogar(p):
-    """
-    EDO combinada: vaciado por gravedad + consumo doméstico simultáneo.
-    dh/dt = -k*sqrt(h) - Q_consumo/AT
-    Retorna (t_arr, h_arr, volumen_litros).
-    """
+   
     # Calcular el caudal de consumo doméstico en m³/s
     total_litros = p["personas"] * p["consumo_dia"]   # litros por día
     total_m3     = total_litros * 0.001                # convertir a m³

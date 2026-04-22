@@ -1,8 +1,3 @@
-"""
-animacion.py - Genera el GIF animado del vaciado del tinaco.
-Función principal: generar_gif(p, t_num, h_num, callback=None)
-"""
-
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -19,20 +14,18 @@ CARPETA.mkdir(parents=True, exist_ok=True)
 N_FRAMES = 80
 FPS      = 15
 
-# Dimensiones del tanque en el canvas (unidades arbitrarias del dibujo)
+# Dimensiones del tanque (unidades del dibujo)
 TANQUE_X      = 0.1   # esquina inferior izquierda
 TANQUE_Y      = 0.1
 TANQUE_ANCHO  = 0.8
-TANQUE_ALTO   = 0.75  # altura máxima que ocupa el agua en el canvas
+TANQUE_ALTO   = 0.75  # altura máxima que ocupa el agua 
 
 
 def generar_gif(p, t_num, h_num, callback=None):
     """
-    Genera la animación GIF del tinaco vaciándose.
-
     Parámetros:
         p        : diccionario de parámetros del sistema
-        t_num    : arreglo de tiempos en segundos (de resolver_edo)
+        t_num    : arreglo de tiempos en segundos 
         h_num    : arreglo de alturas en metros
         callback : función opcional callback(frame_actual, total_frames)
     """
@@ -43,21 +36,21 @@ def generar_gif(p, t_num, h_num, callback=None):
     ax.set_ylim(0, 1)
     ax.axis("off")
 
-    # Dibujar el tanque (rectángulo exterior negro, sin relleno)
+    # Dibujar el tanque 
     tanque_rect = patches.Rectangle(
         (TANQUE_X, TANQUE_Y), TANQUE_ANCHO, TANQUE_ALTO,
         linewidth=2, edgecolor="black", facecolor="none"
     )
     ax.add_patch(tanque_rect)
 
-    # Rectángulo azul del agua (se actualiza cada frame)
+    # Rectángulo azul del agua (por cada frame se corrige)
     agua_rect = patches.Rectangle(
         (TANQUE_X, TANQUE_Y), TANQUE_ANCHO, TANQUE_ALTO,
         linewidth=0, edgecolor="none", facecolor="steelblue", alpha=0.6
     )
     ax.add_patch(agua_rect)
 
-    # Marcas de nivel al 25%, 50%, 75%
+    # Marcas de nivel
     for pct in [0.25, 0.50, 0.75]:
         y_marca = TANQUE_Y + pct * TANQUE_ALTO
         ax.plot(
@@ -65,27 +58,27 @@ def generar_gif(p, t_num, h_num, callback=None):
             color="gray", linewidth=0.8, linestyle="--", alpha=0.5
         )
 
-    # Texto de información (se actualiza cada frame)
+    # Texto de información
     txt = ax.text(0.5, 0.92, "", ha="center", va="center",
                   fontsize=10, fontfamily="monospace")
 
-    # Pequeño círculo rojo en la base para indicar flujo de salida
+    # circulo rojo en la base que indica flujo de salida
     circulo_flujo = patches.Circle(
         (TANQUE_X + TANQUE_ANCHO + 0.03, TANQUE_Y + 0.02),
         radius=0.025, color="red", alpha=0.8
     )
     ax.add_patch(circulo_flujo)
 
-    # Tiempos del frame: de 0 al último tiempo registrado, en N_FRAMES pasos
+    # Tiempos del frame
     t_frames = np.linspace(0, t_num[-1], N_FRAMES)
     h0 = p["h0"]
 
     def actualizar(frame):
-        # Obtener altura actual interpolando en los datos numéricos
+        # Obtener altura actual 
         t_actual = t_frames[frame]
         h_actual = np.interp(t_actual, t_num, h_num)
 
-        # Calcular qué fracción del canvas ocupa el agua
+        # Calcular qué fracción ocupa el agua
         fraccion  = h_actual / h0 if h0 > 0 else 0
         alto_agua = fraccion * TANQUE_ALTO
 
@@ -99,7 +92,7 @@ def generar_gif(p, t_num, h_num, callback=None):
         # Mostrar u ocultar el círculo de flujo
         circulo_flujo.set_visible(h_actual > 0.01)
 
-        # Llamar al callback si existe (para la barra de progreso)
+        # Llamar al callback en caso que exista
         if callback is not None:
             callback(frame + 1, N_FRAMES)
 

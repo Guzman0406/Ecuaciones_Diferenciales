@@ -1,8 +1,3 @@
-"""
-graficas.py - Genera las 4 gráficas PNG del proyecto.
-Todas se guardan en output/graficas/ con dpi=150.
-"""
-
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -17,7 +12,6 @@ CARPETA.mkdir(parents=True, exist_ok=True)
 def grafica_altura(p, t_num, h_num, t_anal, h_anal):
     """
     Gráfica 1: Altura vs tiempo.
-    Compara la solución numérica (RK45) con la solución analítica exacta.
     """
     fig, ax = plt.subplots()
 
@@ -45,7 +39,6 @@ def grafica_altura(p, t_num, h_num, t_anal, h_anal):
 def grafica_caudal(p, t_num, h_num):
     """
     Gráfica 2: Caudal de salida vs tiempo.
-    Calcula Q = cd * Ao * sqrt(2*g*h) y lo grafica en L/min.
     """
     fig, ax = plt.subplots()
 
@@ -98,7 +91,7 @@ def grafica_consumo(p, t_consumo, volumen_litros):
     """
     fig, ax = plt.subplots()
 
-    # Calcular cuántas horas dura el suministro (cuando el volumen llega a 0)
+    # Calcular cuántas horas dura el suministro 
     t_horas = t_consumo / 3600
     horas_totales = t_horas[-1]
 
@@ -124,8 +117,8 @@ def grafica_consumo(p, t_consumo, volumen_litros):
 
 def generar_todas(p, resultados):
     """
-    Llama a las 4 funciones de graficación y retorna la lista de rutas generadas.
-    'resultados' debe tener las claves: t_num, h_num, t_anal, h_anal,
+    Llama a las 4 funciones de graficación y regresa la lista de rutas generadas.
+    resultados debe tener las claves: t_num, h_num, t_anal, h_anal,
     escenarios, t_consumo, volumen_litros.
     """
     rutas = []
