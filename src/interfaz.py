@@ -57,6 +57,20 @@ def _presionar_ejecutar(root, vars, p_der, lbl_v):
         _ejecutar_todo(root, p, p_der)
     except Exception as e: messagebox.showerror("Error", str(e))
 
+def mostrar_ayuda():
+    prob = ("PROBLEMÁTICA:\nEn México el agua es intermitente en muchas regiones. Los hogares dependen de tinacos "
+            "para almacenar agua. El problema es: ¿cuánto tarda un tinaco en vaciarse por gravedad? "
+            "¿Y cuánto dura el suministro si una familia consume agua al mismo tiempo?\n\n")
+    glos = ("GLOSARIO DE ENTRADAS:\n"
+            "• Diámetro Tanque: Ancho del depósito cilíndrico (> 0).\n"
+            "• Diámetro Orificio: Diámetro de la tubería de salida (> 0 y < tanque).\n"
+            "• Altura inicial h0: Nivel de agua al iniciar la simulación (> 0).\n"
+            "• Coef. cd: Factor de forma y fricción (rango 0.1 a 1.0).\n"
+            "• Personas: Número de integrantes que habitan el hogar (≥ 1).\n"
+            "• Consumo p/d: Litros de agua promedio usados por persona al día (> 0).\n"
+            "• Capacidad: Volumen total de almacenamiento del tinaco en litros (> 0).")
+    messagebox.showinfo("Problemática & Glosario", prob + glos)
+
 def iniciar_dashboard():
     root = tk.Tk(); root.title("Tinaco Sim Dashboard (Ley de Torricelli)")
     root.geometry("640x680"); root.configure(bg="#1e1e2e"); root.resizable(False, False)
@@ -68,7 +82,7 @@ def iniciar_dashboard():
 
     top = tk.Frame(p_izq, bg="#1e1e2e"); top.pack(fill="x", padx=20, pady=5)
     tk.Button(top, text="ℹ Info & Glosario", font=("Segoe UI", 8), bg="#313244", fg="#89b4fa", 
-              relief="flat", command=lambda: messagebox.showinfo("Info", "Análisis del vaciado de tanques en México.")).pack(side="right")
+              relief="flat", command=mostrar_ayuda).pack(side="right")
 
     tk.Label(p_izq, text="CONFIGURACIÓN DEL SISTEMA", font=("Segoe UI", 15, "bold"), bg="#1e1e2e", fg="#89b4fa").pack(pady=5)
     
