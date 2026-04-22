@@ -1,130 +1,112 @@
-"""
-interfaz.py - Ventana para ingresar los parámetros del tinaco.
-El usuario llena los campos y presiona Ejecutar.
-"""
-
 import tkinter as tk
-from tkinter import messagebox
-import math
+from tkinter import messagebox, ttk
+from PIL import Image, ImageTk, ImageSequence
+import math, os, sys, subprocess
+from pathlib import Path
+import calculos, graficas, animacion
 
-# Variable global para guardar los resultados cuando el usuario presione Ejecutar
-_parametros = {}
-_ejecutar_ok = False
+def play_gif(lbl, frames, idx=0):
+    if not frames: return
+    lbl.config(image=frames[idx]); lbl.after(50, play_gif, lbl, frames, (idx + 1) % len(frames))
 
+def _ejecutar_todo(root, p, p_der):
+    for w in p_der.winfo_children(): w.destroy()
+    p_der.configure(bg="#1e1e2e")
+    tk.Label(p_der, text="✓ DASHBOARD DE RESULTADOS", font=("Segoe UI", 12, "bold"), bg="#1e1e2e", fg="#a6e3a1").pack(pady=5)
+    
+    t_num, h_num = calculos.resolver_edo(p)
+    res = {"t_num": t_num, "h_num": h_num, "t_anal": (ta := calculos.np.linspace(0, p["t_vacio"], 2000)),
+           "h_anal": calculos.solucion_analitica(p, ta), "escenarios": calculos.escenarios_orificio(p), 
+           "t_consumo": (c := calculos.simular_consumo_hogar(p))[0], "volumen_litros": c[2]}
 
-def _calcular_info(vars_dict, lbl_info):
-    """Recalcula k y t_vaciado en tiempo real y actualiza el label."""
+    rutas = graficas.generar_todas(p, res)
+    ruta_gif = animacion.generar_gif(p, t_num, h_num, callback=lambda f, t: root.update())
+    
+    viz = tk.Frame(p_der, bg="#1e1e2e"); viz.pack(pady=2, fill="both", expand=True)
+    root.frames = []
+    
+    gif_img = Image.open(ruta_gif)
+    root.gif_frames = [ImageTk.PhotoImage(f.copy().convert("RGBA").resize((180, 270))) for f in ImageSequence.Iterator(gif_img)]
+    l_gif = tk.Label(viz, bg="#1e1e2e", bd=0); l_gif.pack(side="left", padx=10)
+    play_gif(l_gif, root.gif_frames)
+
+    g_grid = tk.Frame(viz, bg="#1e1e2e"); g_grid.pack(side="left", padx=5)
+    for i, r in enumerate(rutas[:4]):
+        img = ImageTk.PhotoImage(Image.open(r).resize((280, 200)))
+        root.frames.append(img)
+        tk.Label(g_grid, image=img, bg="#1e1e2e", bd=1, relief="solid").grid(row=i//2, column=i%2, padx=2, pady=2)
+
+    tk.Button(p_der, text="ABRIR CARPETA DE SALIDA", font=("Segoe UI", 9, "bold"), bg="#89b4fa", fg="#1e1e2e", 
+              relief="flat", padx=30, pady=8, command=lambda: os.startfile(str(Path(__file__).parent.parent / "output"))).pack(pady=5)
+
+def _presionar_ejecutar(root, vars, p_der, lbl_v):
     try:
-        d_tanque   = float(vars_dict["d_tanque"].get())
-        d_orificio = float(vars_dict["d_orificio"].get())
-        h0         = float(vars_dict["h0"].get())
-        cd         = float(vars_dict["cd"].get())
-        g          = float(vars_dict["g"].get())
+        nom = {"d_tanque": "Tanque", "d_orificio": "Orificio", "h0": "Altura h0", "cd": "Coef. Descarga", 
+               "g": "Gravedad", "personas": "Personas", "consumo_dia": "Consumo", "litros_tanque": "Capacidad"}
+        p = {k: (int(v.get()) if k=="personas" else float(v.get())) for k,v in vars.items()}
+        for k, v in p.items():
+            if v <= 0: raise ValueError(f"'{nom[k]}' debe ser > 0")
+        if p["cd"] > 1: raise ValueError("cd debe ser entre 0 y 1.")
+        if p["d_orificio"] >= p["d_tanque"]: raise ValueError("Orificio debe ser menor al Tanque.")
+        
+        at, ao = math.pi*(p["d_tanque"]/2)**2, math.pi*(p["d_orificio"]/2)**2
+        k = (p["cd"]*ao/at)*math.sqrt(2*p["g"])
+        p.update({"AT": at, "Ao": ao, "k": k, "t_vacio": 2*math.sqrt(p["h0"])/k})
+        root.geometry("1380x680")
+        lbl_v.config(text="✓ Parámetros listos", fg="#a6e3a1")
+        _ejecutar_todo(root, p, p_der)
+    except Exception as e: messagebox.showerror("Error", str(e))
 
-        AT = math.pi * (d_tanque / 2) ** 2
-        Ao = math.pi * (d_orificio / 2) ** 2
-        k  = (cd * Ao / AT) * math.sqrt(2 * g)
-        t_vacio_min = (2 * math.sqrt(h0) / k) / 60
+def iniciar_dashboard():
+    root = tk.Tk(); root.title("Tinaco Sim Dashboard (Ley de Torricelli)")
+    root.geometry("640x680"); root.configure(bg="#1e1e2e"); root.resizable(False, False)
 
-        lbl_info.config(text=f"k = {k:.6f} | t_vaciado ≈ {t_vacio_min:.2f} min")
-    except (ValueError, ZeroDivisionError):
-        lbl_info.config(text="k = --- | t_vaciado ≈ --- min")
+    p_izq = tk.Frame(root, bg="#1e1e2e", width=580, height=680); p_izq.pack(side="left", fill="both")
+    p_izq.pack_propagate(0)
+    p_der = tk.Frame(root, bg="#1e1e2e", width=800, height=680); p_der.pack(side="left", fill="both")
+    p_der.pack_propagate(0)
 
+    top = tk.Frame(p_izq, bg="#1e1e2e"); top.pack(fill="x", padx=20, pady=5)
+    tk.Button(top, text="ℹ Info & Glosario", font=("Segoe UI", 8), bg="#313244", fg="#89b4fa", 
+              relief="flat", command=lambda: messagebox.showinfo("Info", "Análisis del vaciado de tanques en México.")).pack(side="right")
 
-def _presionar_ejecutar(root, vars_dict):
-    """Valida los campos y cierra la ventana si todo está bien."""
-    global _parametros, _ejecutar_ok
+    tk.Label(p_izq, text="CONFIGURACIÓN DEL SISTEMA", font=("Segoe UI", 15, "bold"), bg="#1e1e2e", fg="#89b4fa").pack(pady=5)
+    
+    def crear_card(parent, titulo, campos, vars):
+        f = tk.LabelFrame(parent, text=titulo, font=("Segoe UI", 10, "bold"), bg="#313244", fg="#cdd6f4", padx=15, pady=10, relief="flat", bd=0)
+        f.pack(side="top", pady=5, fill="x", padx=30)
+        for et, cl, df, h in campos:
+            r = tk.Frame(f, bg="#313244", pady=4); r.pack(fill="x")
+            tk.Label(r, text=et, font=("Segoe UI", 9), bg="#313244", fg="#cdd6f4", width=18, anchor="w").pack(side="left")
+            v = tk.StringVar(value=df); vars[cl] = v
+            e = tk.Entry(r, textvariable=v, font=("Segoe UI", 9, "bold"), width=7, bg="#1e1e2e", fg="white", relief="flat", justify="center")
+            if cl == "g": e.config(state="readonly", readonlybackground="#1e1e2e", fg="#a6e3a1")
+            e.pack(side="left", padx=5)
+            tk.Label(r, text=h, font=("Segoe UI", 8, "italic"), bg="#313244", fg="#9399b2", width=12, anchor="w").pack(side="left")
 
-    # Leer valores
-    try:
-        d_tanque   = float(vars_dict["d_tanque"].get())
-        d_orificio = float(vars_dict["d_orificio"].get())
-        h0         = float(vars_dict["h0"].get())
-        cd         = float(vars_dict["cd"].get())
-        g          = float(vars_dict["g"].get())
-        personas   = int(vars_dict["personas"].get())
-        consumo    = float(vars_dict["consumo"].get())
-        litros     = float(vars_dict["litros"].get())
-    except ValueError:
-        messagebox.showerror("Error", "Todos los campos deben ser números válidos.")
-        return
+    vars = {}
+    crear_card(p_izq, "1. Datos Físicos", [
+        ("Diámetro tanque:", "d_tanque", "1.10", "> 0"), ("Diámetro orificio:", "d_orificio", "0.019", "< Tanque"),
+        ("Altura inicial h0:", "h0", "1.20", "> 0"), ("Coef. descarga cd:", "cd", "0.62", "0.1 a 1.0"), ("Gravedad g:", "g", "9.81", "9.81 m/s²")
+    ], vars)
+    crear_card(p_izq, "2. Consumo Doméstico", [
+        ("Personas:", "personas", "4", "≥ 1"), ("Consumo p/d:", "consumo_dia", "150", "> 0"), ("Capacidad:", "litros_tanque", "1100", "> 0")
+    ], vars)
 
-    # Validaciones
-    if any(v <= 0 for v in [d_tanque, d_orificio, h0, g, personas, consumo, litros]):
-        messagebox.showerror("Error", "Todos los valores deben ser positivos.")
-        return
-    if cd <= 0 or cd > 1.0:
-        messagebox.showerror("Error", "El coeficiente cd debe estar entre 0 y 1.")
-        return
-    if d_orificio >= d_tanque:
-        messagebox.showerror("Error", "El diámetro del orificio debe ser menor al del tanque.")
-        return
+    lbl_r = tk.Label(p_izq, text="k = --- | t_vaciado ≈ --- min", font=("Consolas", 14, "bold"), bg="#1e1e2e", fg="#a6e3a1")
+    lbl_r.pack(pady=10)
+    def upd(*a):
+        try:
+            at, ao = math.pi*(float(vars["d_tanque"].get())/2)**2, math.pi*(float(vars["d_orificio"].get())/2)**2
+            k = (float(vars["cd"].get())*ao/at)*math.sqrt(2*float(vars["g"].get()))
+            tv = (2*math.sqrt(float(vars["h0"].get()))/k)/60
+            lbl_r.config(text=f"k = {k:.6f} | t_vaciado ≈ {tv:.2f} min")
+        except: lbl_r.config(text="k = --- | t_vaciado ≈ --- min")
+    for v in vars.values(): v.trace_add("write", upd); upd()
 
-    # Calcular áreas y constantes
-    AT = math.pi * (d_tanque / 2) ** 2
-    Ao = math.pi * (d_orificio / 2) ** 2
-    k  = (cd * Ao / AT) * math.sqrt(2 * g)
-    t_vacio = 2 * math.sqrt(h0) / k
+    lbl_v = tk.Label(p_izq, text="Configuración pendiente", font=("Segoe UI", 9), bg="#1e1e2e", fg="#9399b2")
+    tk.Button(p_izq, text="Ejecutar Simulación", font=("Segoe UI", 12, "bold"), bg="#89b4fa", fg="#1e1e2e", relief="flat", cursor="hand2", padx=50, pady=12, command=lambda: _presionar_ejecutar(root, vars, p_der, lbl_v)).pack(pady=5)
+    lbl_v.pack()
+    root.geometry(f"+{(root.winfo_screenwidth()//2)-320}+{(root.winfo_screenheight()//2)-340}"); root.mainloop()
 
-    _parametros = {
-        "AT": AT,
-        "Ao": Ao,
-        "h0": h0,
-        "k": k,
-        "g": g,
-        "cd": cd,
-        "t_vacio": t_vacio,
-        "personas": personas,
-        "consumo_dia": consumo,
-        "litros_tanque": litros
-    }
-    _ejecutar_ok = True
-    root.destroy()
-
-
-def pedir_parametros():
-    """Muestra la ventana de parámetros y retorna el diccionario con los valores."""
-    root = tk.Tk()
-    root.title("Simulación de Vaciado de Tinaco")
-    root.resizable(False, False)
-
-    # Definición de campos: (etiqueta, clave, valor_default, unidad)
-    campos = [
-        ("Diámetro del tanque",        "d_tanque",   "1.10",  "m"),
-        ("Diámetro del orificio",       "d_orificio", "0.019", "m"),
-        ("Altura inicial h0",           "h0",         "1.20",  "m"),
-        ("Coeficiente de descarga cd",  "cd",         "0.62",  "-"),
-        ("Gravedad g",                  "g",          "9.81",  "m/s²"),
-        ("Número de personas",          "personas",   "4",     "-"),
-        ("Consumo por persona/día",     "consumo",    "150",   "L/día"),
-        ("Capacidad total del tinaco",  "litros",     "1100",  "L"),
-    ]
-
-    vars_dict = {}
-
-    for i, (etiqueta, clave, default, unidad) in enumerate(campos):
-        tk.Label(root, text=etiqueta).grid(row=i, column=0, sticky="w", padx=10, pady=4)
-        var = tk.StringVar(value=default)
-        vars_dict[clave] = var
-        tk.Entry(root, textvariable=var, width=12).grid(row=i, column=1, padx=6, pady=4)
-        tk.Label(root, text=unidad).grid(row=i, column=2, sticky="w", padx=4)
-
-    # Label de información en tiempo real
-    lbl_info = tk.Label(root, text="k = --- | t_vaciado ≈ --- min", fg="blue")
-    lbl_info.grid(row=len(campos), column=0, columnspan=3, pady=6)
-
-    # Conectar trazas para actualización en tiempo real
-    for var in vars_dict.values():
-        var.trace_add("write", lambda *_: _calcular_info(vars_dict, lbl_info))
-
-    tk.Button(
-        root, text="Ejecutar Simulación",
-        command=lambda: _presionar_ejecutar(root, vars_dict)
-    ).grid(row=len(campos)+1, column=0, columnspan=3, pady=10)
-
-    root.mainloop()
-
-    if not _ejecutar_ok:
-        raise SystemExit("Simulación cancelada.")
-
-    return _parametros
+if __name__ == "__main__": iniciar_dashboard()
