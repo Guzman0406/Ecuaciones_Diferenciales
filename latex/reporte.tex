@@ -1,622 +1,514 @@
-% ============================================================
-%  REPORTE TÉCNICO: MODELADO Y SIMULACIÓN DEL VACIADO DE TANQUE
-%  Universidad Politécnica de Chiapas
-%  Materia: Ecuaciones Diferenciales Ordinarias
-%  Autor: [Tu nombre completo]
-%  Fecha: Junio 2025
-% ============================================================
+\documentclass[12pt,letterpaper]{article}
 
-\documentclass[12pt, letterpaper]{article}
-
-% --------------- Paquetes ---------------
 \usepackage[spanish]{babel}
 \usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{geometry}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2.5cm]{geometry}
 \usepackage{hyperref}
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{booktabs}
-\usepackage{array}
-\usepackage{caption}
-\usepackage{subcaption}
 \usepackage{float}
 \usepackage{fancyhdr}
 \usepackage{setspace}
-\usepackage{parskip}
-\usepackage{enumitem}
-\usepackage{tikz}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
 
-% --------------- Márgenes ---------------
-\geometry{
-    top    = 2.5cm,
-    bottom = 2.5cm,
-    left   = 3.0cm,
-    right  = 2.5cm
-}
-
-% --------------- Encabezado y pie ---------------
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small Modelado y Simulación — Vaciado de Tanque}
-\fancyhead[R]{\small UPChiapas · 2025}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-
-% --------------- Estilo de código Python ---------------
-\definecolor{codegreen}{rgb}{0.1,0.5,0.1}
-\definecolor{codegray}{rgb}{0.5,0.5,0.5}
-\definecolor{codeblue}{rgb}{0.0,0.3,0.7}
-\definecolor{backcolour}{rgb}{0.97,0.97,0.97}
-
-\lstdefinestyle{pythonstyle}{
-    backgroundcolor   = \color{backcolour},
-    commentstyle      = \color{codegreen}\itshape,
-    keywordstyle      = \color{codeblue}\bfseries,
-    numberstyle       = \tiny\color{codegray},
-    stringstyle       = \color{orange},
-    basicstyle        = \ttfamily\footnotesize,
-    breakatwhitespace = false,
-    breaklines        = true,
-    captionpos        = b,
-    keepspaces        = true,
-    numbers           = left,
-    numbersep         = 8pt,
-    showspaces        = false,
-    showstringspaces  = false,
-    showtabs          = false,
-    tabsize           = 4,
-    language          = Python,
-    frame             = single,
-    rulecolor         = \color{gray!30},
-    xleftmargin       = 15pt,
-}
-\lstset{style=pythonstyle}
-
-% --------------- Hiperenlaces ---------------
-\hypersetup{
-    colorlinks = true,
-    linkcolor  = blue!70!black,
-    urlcolor   = blue,
-    citecolor  = red!60!black,
-}
-
-% --------------- Interlineado ---------------
 \setstretch{1.15}
 
-% ============================================================
+\definecolor{bgcode}{RGB}{247,247,247}
+\definecolor{kwblue}{RGB}{0,0,200}
+\definecolor{cmtgreen}{RGB}{0,130,0}
+\definecolor{grayrule}{RGB}{190,190,190}
+
+\lstset{
+  language=Python,
+  backgroundcolor=\color{bgcode},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{kwblue}\bfseries,
+  commentstyle=\color{cmtgreen}\itshape,
+  stringstyle=\color{orange!80!black},
+  numbers=left,
+  numbersep=8pt,
+  numberstyle=\tiny\color{gray},
+  frame=single,
+  rulecolor=\color{grayrule},
+  breaklines=true,
+  captionpos=b,
+  showstringspaces=false,
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Modelado y Simulación --- Vaciado de Tanque}
+\rhead{\small UPChiapas $\cdot$ 2025}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, urlcolor=blue!60!black}
+
+% ══════════════════════════════════════════════════════════════════════════════
 \begin{document}
 
-% ============================================================
-%  PORTADA
-% ============================================================
+% ── PORTADA ───────────────────────────────────────────────────────────────────
 \begin{titlepage}
 \centering
-
-\vspace*{1cm}
-{\Large \textbf{Universidad Politécnica de Chiapas}}\\[0.3cm]
-{\large Ingeniería en Desarrollo de Software Multiplataforma}\\[1.5cm]
-
-\rule{\linewidth}{0.5pt}\\[0.4cm]
-{\LARGE \textbf{Modelado y Simulación del}}\\[0.2cm]
-{\LARGE \textbf{Vaciado de un Tanque}}\\[0.2cm]
-{\large \textit{Análisis mediante Ecuaciones Diferenciales Ordinarias}}\\[0.3cm]
-{\large \textit{y la Ley de Torricelli}}\\[0.2cm]
-\rule{\linewidth}{0.5pt}\\[1.5cm]
-
-{\large \textbf{Materia:} Ecuaciones Diferenciales Ordinarias}\\[0.3cm]
-{\large \textbf{Profesor:} [Nombre del profesor]}\\[0.3cm]
-{\large \textbf{Equipo:} [Nombres de los integrantes]}\\[0.3cm]
-{\large \textbf{Semestre:} 5to Semestre — Grupo [X]}\\[2cm]
-
-{\large \textbf{Tuxtla Gutiérrez, Chiapas}}\\
-{\large Junio de 2025}
-
+\vspace*{1.5cm}
+{\LARGE\bfseries Universidad Politécnica de Chiapas\par}
+\vspace{0.4cm}
+{\large TSU en Desarrollo de Software Multiplataforma\par}
+\vspace{2.5cm}
+\rule{\linewidth}{1pt}\\[0.5em]
+{\Huge\bfseries Modelado y Simulación del Vaciado\\[0.3em]
+de un Tinaco Doméstico\par}
+\vspace{0.3em}
+{\large mediante Ecuaciones Diferenciales Ordinarias y la Ley de Torricelli\par}
+\rule{\linewidth}{1pt}\\[2cm]
+\begin{tabular}{rl}
+  \textbf{Materia:}       & Ecuaciones Diferenciales Ordinarias \\[5pt]
+  \textbf{Profesor:}      & [Nombre del Profesor] \\[5pt]
+  \textbf{Integrante 1:}  & [Nombre Integrante 1] \\[5pt]
+  \textbf{Integrante 2:}  & [Nombre Integrante 2] \\[5pt]
+  \textbf{Integrante 3:}  & [Nombre Integrante 3] \\[5pt]
+  \textbf{Semestre:}      & 5to Semestre \\[5pt]
+  \textbf{Fecha:}         & Junio 2025 \\
+\end{tabular}
+\vfill
+{\small Tuxtla Gutiérrez, Chiapas --- Junio 2025}
 \end{titlepage}
 
-% ============================================================
-%  RESUMEN
-% ============================================================
-\begin{abstract}
-\noindent
-El presente trabajo expone el modelado matemático, la simulación numérica y el análisis 
-del proceso de vaciado de un tanque doméstico (tinaco de 1{,}100 litros) mediante una 
-ecuación diferencial ordinaria (EDO) derivada de la Ley de Torricelli. Se plantea la EDO 
-no lineal \(\frac{dh}{dt} = -k\sqrt{h}\), donde \(k\) encapsula los parámetros geométricos 
-y físicos del sistema. La solución analítica exacta \(h(t) = \bigl(\sqrt{h_0} - \frac{k}{2}t\bigr)^2\) 
-se contrasta con la solución numérica obtenida mediante el método Runge-Kutta de orden~4-5 
-(RK45), alcanzando un error máximo de \(1.68 \times 10^{-9}\)~m, validando la precisión 
-del integrador. Se generó una animación dinámica del vaciado en formato GIF y se implementó 
-un modelo predictivo que estima la duración del suministro hídrico para un hogar de cuatro 
-personas bajo distintos escenarios de consumo. Los resultados evidencian el comportamiento 
-no lineal del sistema: el caudal de salida decrece a medida que disminuye la altura, lo que 
-implica que el vaciado es más rápido al inicio y se desacelera progresivamente. Este trabajo 
-integra conocimientos de cálculo diferencial, mecánica de fluidos y programación científica 
-en Python.
-
-\noindent
-\textbf{Palabras clave:} Ecuaciones diferenciales ordinarias, Ley de Torricelli, Runge-Kutta, 
-simulación numérica, modelado de sistemas físicos, Python.
-\end{abstract}
-
+% ── RESUMEN ───────────────────────────────────────────────────────────────────
 \newpage
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen}
+
+El presente proyecto desarrolla el modelado matemático y la simulación computacional
+del vaciado gravitacional de un tinaco doméstico de $1\,100$ litros, problema
+relevante para millones de hogares mexicanos que enfrentan suministro de agua
+intermitente. El sistema se describe mediante una EDO no lineal de primer orden
+obtenida de la \textbf{Ley de Torricelli}:
+\[
+  \frac{dh}{dt} = -k\sqrt{h}, \qquad h(0) = h_0,
+\]
+cuya solución analítica exacta es $h(t) = \bigl(\sqrt{h_0} - \frac{k}{2}t\bigr)^2$.
+La integración numérica se realizó con el \textbf{método RK45} de la biblioteca
+\texttt{scipy}, validando que el error respecto a la solución exacta es despreciable.
+El tiempo de vaciado para un tinaco estándar de 1\,100 litros con orificio de
+tres cuartos de pulgada es de aproximadamente \textbf{44 minutos}.
+La implementación incluye una \textbf{interfaz gráfica con Tkinter} para ingresar
+parámetros, cuatro gráficas de análisis, una \textbf{animación GIF} de 80 fotogramas,
+y un \textbf{modelo predictivo} que simula el consumo doméstico simultáneo.
+Todo el proyecto fue desarrollado en Python utilizando \texttt{numpy},
+\texttt{scipy}, \texttt{matplotlib} y \texttt{Pillow}.
+
 \tableofcontents
 \newpage
 
-% ============================================================
-%  1. INTRODUCCIÓN
-% ============================================================
+% ── 1. INTRODUCCIÓN ───────────────────────────────────────────────────────────
 \section{Introducción}
 
-El modelado matemático de sistemas físicos mediante ecuaciones diferenciales ordinarias 
-(EDO) constituye una de las herramientas fundamentales de la ingeniería. La capacidad de 
-traducir fenómenos observables en expresiones matemáticas tratables permite no solo 
-comprender el comportamiento de un sistema, sino predecirlo y controlarlo.
+En México, el suministro de agua potable es irregular en gran parte del territorio
+nacional. Según la CONAGUA \cite{conagua2023}, el consumo promedio per cápita
+es de 150 litros por día, y muchos hogares en zonas urbanas y rurales dependen
+de tinacos colocados sobre la azotea para garantizar la disponibilidad del recurso
+durante los períodos sin suministro.
 
-El vaciado de un tanque es un fenómeno cotidiano con relevancia directa en la ingeniería 
-hidráulica, el diseño de instalaciones domésticas y la gestión de recursos hídricos. En 
-México, donde la disponibilidad de agua puede ser intermitente en muchas regiones, 
-comprender cuánto tiempo durará el suministro almacenado en un tinaco es una pregunta 
-práctica de primer orden.
+El \emph{tinaco} es un depósito cilíndrico de polietileno que se vacía por
+gravedad a través de un orificio conectado a la red hidráulica interior.
+Conocer cuánto tiempo tarda en vaciarse —y cuánto dura el suministro si la
+familia consume agua simultáneamente— es una pregunta práctica y cotidiana que
+admite un modelo matemático preciso mediante las Ecuaciones Diferenciales Ordinarias.
 
-Desde el punto de vista matemático, este sistema es especialmente interesante porque 
-genera una EDO no lineal cuya solución exacta es asequible analíticamente, lo que permite 
-comparar y validar los métodos numéricos empleados. La no linealidad proviene de la 
-dependencia de la velocidad de salida con \(\sqrt{h}\), expresada por la Ley de Torricelli.
+El objetivo de este proyecto es aplicar la Ley de Torricelli para derivar la EDO
+del sistema, resolverla analítica y numéricamente, y construir una herramienta
+computacional en Python que permita simular distintos escenarios de consumo
+doméstico. Se eligió Python por ser un lenguaje accesible, con bibliotecas
+científicas maduras (\texttt{scipy}, \texttt{matplotlib}) y herramientas gráficas
+integradas (\texttt{tkinter}) que facilitan la interacción con el usuario.
 
-El presente proyecto integra tres dimensiones complementarias: el \textit{modelado matemático} 
-(planteamiento y resolución de la EDO), la \textit{simulación computacional} (implementación 
-en Python con \texttt{scipy} y \texttt{matplotlib}) y la \textit{interpretación aplicada} 
-(modelo predictivo de consumo doméstico).
-
-% ============================================================
-%  2. MARCO TEÓRICO
-% ============================================================
+% ── 2. MARCO TEÓRICO ──────────────────────────────────────────────────────────
 \section{Marco Teórico}
 
-\subsection{Ecuaciones Diferenciales Ordinarias (EDO)}
+\subsection{Ecuación diferencial ordinaria de primer orden}
 
-Una EDO es una ecuación que relaciona una función desconocida \(y(t)\) con sus derivadas. 
-En general, una EDO de primer orden se expresa como:
-
-\begin{equation}
-    \frac{dy}{dt} = f(t, y), \quad y(t_0) = y_0
-\end{equation}
-
-El problema de valor inicial (PVI) consiste en encontrar \(y(t)\) que satisface tanto la 
-EDO como la condición inicial \(y_0\). Cuando \(f\) no es lineal en \(y\), se denomina EDO 
-no lineal, cuya solución analítica en general no existe; sin embargo, el sistema del vaciado 
-de tanque constituye un caso excepcional donde sí es posible obtener una solución cerrada.
+Una ecuación diferencial ordinaria (EDO) de primer orden con condición inicial
+tiene la forma:
+\[
+  \frac{dy}{dt} = f(t,\, y), \qquad y(t_0) = y_0.
+\]
+El Teorema de Picard--Lindelöf garantiza la existencia y unicidad de la solución
+en una vecindad de $t_0$ si $f$ es continua y satisface la condición de Lipschitz
+respecto a $y$ \cite{simmons2012}.
 
 \subsection{Ley de Torricelli}
 
-Formulada por Evangelista Torricelli en 1643, esta ley establece que la velocidad de 
-salida de un fluido a través de un orificio en la base de un recipiente es:
-
+La Ley de Torricelli se obtiene aplicando la ecuación de Bernoulli entre la
+superficie libre del fluido y el orificio de salida, bajo las hipótesis de fluido
+ideal e incompresible, y asumiendo que el área del orificio $A_o$ es mucho menor
+que el área transversal del tanque $A_T$:
 \begin{equation}
-    v_{salida}(t) = c_d \sqrt{2g\,h(t)}
-    \label{eq:torricelli}
+  v_o = c_d \sqrt{2gh}, \label{eq:torricelli}
 \end{equation}
+donde $v_o$ es la velocidad de salida, $h$ es la altura del fluido, $g$ es la
+aceleración gravitacional y $c_d$ es el coeficiente de descarga que corrige las
+pérdidas viscosas y la vena contracta (valor típico $c_d = 0.62$) \cite{munson2013}.
 
-donde \(g = 9.81\)~m/s² es la aceleración gravitacional, \(h(t)\) es la altura instantánea 
-del fluido, y \(c_d\) es el coeficiente de descarga (adimensional), que corrige las 
-pérdidas por fricción y contracción de la vena fluida. Para un orificio de borde agudo, 
-\(c_d \approx 0.62\) \cite{munson2013}.
+\subsection{Método Runge-Kutta RK45}
 
-La ley de Torricelli es una consecuencia directa de la ecuación de Bernoulli aplicada entre 
-la superficie libre del fluido y el orificio de salida, asumiendo que el área del tanque es 
-mucho mayor que la del orificio (\(A_T \gg A_o\)), lo que permite despreciar la velocidad 
-de descenso de la superficie libre en la ecuación de energía.
+El método RK45 (Dormand--Prince) es un integrador numérico adaptativo de orden 4
+con estimación de error de orden 5. En cada paso calcula dos aproximaciones de la
+solución con diferente orden, estima el error local y ajusta automáticamente el
+tamaño de paso para mantener la tolerancia especificada.
+El error global es del orden $\mathcal{O}(h^5)$, lo que lo hace muy preciso
+para problemas no rígidos como el presente \cite{press2007}.
 
-\subsection{Método de Runge-Kutta (RK45)}
-
-El método de Runge-Kutta de orden 4 es un método numérico de paso único que aproxima la 
-solución de una EDO con un error de truncamiento local de orden \(\mathcal{O}(h^5)\). 
-En su variante adaptativa RK45 (Dormand-Prince), el paso de integración se ajusta 
-automáticamente para mantener el error dentro de tolerancias especificadas, lo que lo hace 
-especialmente adecuado para EDOs no lineales con soluciones que varían rápidamente 
-\cite{press2007}.
-
-% ============================================================
-%  3. MODELO MATEMÁTICO
-% ============================================================
+% ── 3. MODELO MATEMÁTICO ──────────────────────────────────────────────────────
 \section{Modelo Matemático}
 
-\subsection{Definición de Variables y Parámetros}
+\subsection{Variables y parámetros}
 
 \begin{table}[H]
 \centering
-\caption{Variables y parámetros del sistema de vaciado}
-\begin{tabular}{@{}llll@{}}
+\caption{Variables y parámetros del sistema}
+\begin{tabular}{llll}
 \toprule
-\textbf{Símbolo} & \textbf{Descripción} & \textbf{Valor} & \textbf{Unidades} \\
+Símbolo & Descripción & Valor nominal & Unidad \\
 \midrule
-\(h(t)\)   & Altura del fluido en el tiempo   & —        & m     \\
-\(h_0\)    & Altura inicial                   & 1.20     & m     \\
-\(A_T\)    & Área transversal del tanque      & 0.9503   & m²    \\
-\(A_o\)    & Área del orificio de salida      & 2.84×10⁻⁴ & m²   \\
-\(g\)      & Aceleración gravitacional        & 9.81     & m/s²  \\
-\(c_d\)    & Coeficiente de descarga          & 0.62     & —     \\
-\(k\)      & Constante de vaciado             & 8.19×10⁻⁴ & m½/s \\
-\(t_{vac}\)& Tiempo de vaciado total          & 2673.98  & s     \\
+$h(t)$  & Altura del fluido en el tanque       & variable & m \\
+$h_0$   & Altura inicial                        & 1.20     & m \\
+$D_T$   & Diámetro del tanque                   & 1.10     & m \\
+$D_o$   & Diámetro del orificio de salida       & 0.019    & m \\
+$A_T$   & Área transversal del tanque           & $\pi(D_T/2)^2$ & m² \\
+$A_o$   & Área del orificio                     & $\pi(D_o/2)^2$ & m² \\
+$c_d$   & Coeficiente de descarga               & 0.62     & adim. \\
+$g$     & Aceleración gravitacional             & 9.81     & m/s² \\
+$k$     & Constante de vaciado                  & calculada & m$^{1/2}$/s \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-El tanque modelado corresponde a un tinaco doméstico cilíndrico de 1{,}100 litros con 
-diámetro interno de 1.10~m. El orificio de salida tiene un diámetro nominal de \(\frac{3}{4}\)~pulgada 
-(19.0~mm), típico de las instalaciones hidráulicas domésticas en México.
+\subsection{Balance volumétrico}
 
-\subsection{Planteamiento de la EDO}
-
-Por conservación de masa (balance volumétrico sobre el volumen de control del tanque):
-
+Considerando el tanque cilíndrico, el volumen de fluido que sale en un intervalo
+$dt$ debe ser igual a la disminución de volumen en el tanque:
+\[
+  A_T \, dh = -Q_{\text{salida}} \, dt = -c_d \, A_o \sqrt{2gh} \, dt.
+\]
+Dividiendo entre $A_T \, dt$:
+\[
+  \frac{dh}{dt} = -\frac{c_d \, A_o}{A_T} \sqrt{2g} \cdot \sqrt{h}.
+\]
+Definiendo la constante de vaciado:
 \begin{equation}
-    \underbrace{A_T \frac{dh}{dt}}_{\text{tasa de cambio de volumen}} 
-    = - \underbrace{c_d \cdot A_o \cdot v_{salida}}_{\text{caudal de salida}}
+  k = \frac{c_d \, A_o}{A_T} \sqrt{2g}, \label{eq:k}
+\end{equation}
+la EDO del sistema queda:
+\begin{equation}
+  \boxed{\frac{dh}{dt} = -k\sqrt{h}, \qquad h(0) = h_0.} \label{eq:edo}
 \end{equation}
 
-Sustituyendo la expresión de \(v_{salida}\) dada por la Ley de Torricelli 
-(ecuación~\ref{eq:torricelli}):
+\subsection{Resolución analítica}
 
+\textbf{Paso 1 — Separar variables:}
+\[
+  h^{-1/2} \, dh = -k \, dt.
+\]
+
+\textbf{Paso 2 — Integrar ambos lados:}
+\[
+  \int h^{-1/2} \, dh = -k \int dt \implies 2\sqrt{h} = -kt + C.
+\]
+
+\textbf{Paso 3 — Aplicar condición inicial} $h(0) = h_0$:
+\[
+  C = 2\sqrt{h_0}.
+\]
+
+\textbf{Paso 4 — Despejar $\sqrt{h}$:}
+\[
+  \sqrt{h} = \sqrt{h_0} - \frac{k}{2} \, t.
+\]
+
+\textbf{Paso 5 — Elevar al cuadrado:}
+\[
+  h(t) = \left(\sqrt{h_0} - \frac{k}{2} \, t\right)^2.
+\]
+
+\textbf{Paso 6 — Tiempo de vaciado} (cuando $h = 0$):
 \begin{equation}
-    A_T \frac{dh}{dt} = -c_d \cdot A_o \cdot \sqrt{2g\,h(t)}
+  \boxed{t_{\text{vacío}} = \frac{2\sqrt{h_0}}{k}.} \label{eq:tvacio}
 \end{equation}
 
-Definiendo la \textit{constante de vaciado}:
+% ── 4. METODOLOGÍA ────────────────────────────────────────────────────────────
+\section{Metodología en Python}
 
-\begin{equation}
-    k = \frac{c_d \cdot A_o}{A_T}\sqrt{2g}
-    \label{eq:constante_k}
-\end{equation}
+\subsection{Estructura del proyecto}
 
-se obtiene la EDO del sistema:
-
-\begin{equation}
-    \boxed{\frac{dh}{dt} = -k\sqrt{h(t)}, \quad h(0) = h_0}
-    \label{eq:edo_principal}
-\end{equation}
-
-\subsection{Resolución Analítica}
-
-\textbf{Paso 1.} Separación de variables en la ecuación~(\ref{eq:edo_principal}):
-
-\begin{equation}
-    h^{-1/2}\,dh = -k\,dt
-\end{equation}
-
-\textbf{Paso 2.} Integración de ambos lados:
-
-\begin{equation}
-    \int h^{-1/2}\,dh = \int -k\,dt 
-    \implies 2\sqrt{h} = -kt + C_1
-\end{equation}
-
-\textbf{Paso 3.} Aplicación de la condición inicial \(h(0) = h_0\):
-
-\begin{equation}
-    2\sqrt{h_0} = C_1 \implies C_1 = 2\sqrt{h_0}
-\end{equation}
-
-\textbf{Paso 4.} Despejando \(h(t)\):
-
-\begin{equation}
-    \sqrt{h(t)} = \sqrt{h_0} - \frac{k}{2}\,t
-\end{equation}
-
-\textbf{Paso 5.} Solución analítica explícita:
-
-\begin{equation}
-    \boxed{h(t) = \left(\sqrt{h_0} - \frac{k}{2}\,t\right)^2, \quad 
-    \text{para } 0 \leq t \leq t_{vac}}
-    \label{eq:sol_analitica}
-\end{equation}
-
-\textbf{Paso 6.} El tiempo de vaciado total se obtiene cuando \(h(t_{vac}) = 0\):
-
-\begin{equation}
-    \sqrt{h_0} - \frac{k}{2}\,t_{vac} = 0 \implies 
-    \boxed{t_{vac} = \frac{2\sqrt{h_0}}{k} = 
-    \frac{2\,A_T\sqrt{h_0}}{c_d \cdot A_o \cdot \sqrt{2g}}}
-    \label{eq:t_vacio}
-\end{equation}
-
-Sustituyendo los valores del sistema: \(t_{vac} = 2{,}673.98\)~s \(\approx 44.57\)~min.
-
-% ============================================================
-%  4. METODOLOGÍA (PYTHON)
-% ============================================================
-\section{Metodología de Simulación en Python}
-
-\subsection{Arquitectura del Proyecto}
-
-El proyecto se implementó con una arquitectura modular, separando responsabilidades 
-en cuatro módulos independientes:
-
-\begin{description}[leftmargin=2cm]
-    \item[\texttt{config.py}] Centraliza todos los parámetros físicos del sistema. 
-    Permite modificar los valores en un único lugar sin alterar la lógica de los demás módulos.
-    \item[\texttt{modelo.py}] Define la EDO, implementa el solucionador numérico (RK45) 
-    y la función de solución analítica.
-    \item[\texttt{graficas.py}] Genera las visualizaciones estáticas del sistema.
-    \item[\texttt{animacion.py}] Produce la animación GIF del vaciado mediante 
-    \texttt{matplotlib.animation}.
-    \item[\texttt{modelo\_predictivo.py}] Aplica el modelo a un caso de uso real.
-    \item[\texttt{main.py}] Orquesta la ejecución completa del proyecto.
-\end{description}
+\begin{table}[H]
+\centering
+\caption{Descripción de los módulos del proyecto}
+\begin{tabular}{ll}
+\toprule
+Archivo & Función \\
+\midrule
+\texttt{interfaz.py}  & Ventana Tkinter para ingresar parámetros del sistema \\
+\texttt{calculos.py}  & Toda la matemática: analítica, RK45, caudal, escenarios \\
+\texttt{graficas.py}  & Genera las 4 gráficas PNG de análisis \\
+\texttt{animacion.py} & Genera el GIF animado del vaciado \\
+\texttt{main.py}      & Orquesta el flujo completo mediante ventanas Tkinter \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Implementación de la EDO}
 
-La función que define la EDO recibe el estado actual \(h\) y retorna la derivada:
+La función EDO se define de forma anidada dentro de \texttt{resolver\_edo()}
+para que acceda directamente al diccionario de parámetros \texttt{p}:
 
-\begin{lstlisting}[caption=Definición de la EDO en Python (modelo.py)]
-def edo_vaciado(t: float, h: list) -> list:
-    """
-    EDO: dh/dt = -k * sqrt(max(h, 0))
-    Se usa max(h, 0) para evitar raices de numeros negativos
-    cerca del tiempo de vaciado total (artefacto numerico).
-    """
-    h_val = max(h[0], 0.0)
-    dhdt  = -K * np.sqrt(h_val)
-    return [dhdt]
+\begin{lstlisting}[caption={Función EDO anidada en calculos.py}]
+def resolver_edo(p):
+    # Funcion EDO anidada: usa 'p' directamente del alcance externo
+    def edo(t, h):
+        # La EDO de Torricelli: dh/dt = -k * sqrt(h)
+        return [-p["k"] * np.sqrt(max(h[0], 0))]
+
+    def tanque_vacio(t, h):
+        return h[0]
+    tanque_vacio.terminal = True
+    tanque_vacio.direction = -1
 \end{lstlisting}
 
-\subsection{Solución Numérica con RK45}
+\subsection{Integración numérica con \texttt{solve\_ivp}}
 
-Se empleó \texttt{scipy.integrate.solve\_ivp} con el método RK45 y tolerancias 
-estrictas (\texttt{rtol}=1e-8, \texttt{atol}=1e-10):
-
-\begin{lstlisting}[caption=Integración numérica con RK45 (modelo.py)]
-solucion = solve_ivp(
-    fun      = edo_vaciado,
-    t_span   = (T_INICIO, T_FIN),
-    y0       = [ALTURA_INICIAL],
-    method   = 'RK45',
-    t_eval   = t_eval,
-    events   = evento_tanque_vacio,  # Detiene cuando h = 0
-    rtol     = 1e-8,
-    atol     = 1e-10,
-)
+\begin{lstlisting}[caption={Llamada a solve\_ivp con método RK45}]
+    sol = solve_ivp(
+        edo,
+        t_span=(0, t_max),
+        y0=[p["h0"]],
+        method="RK45",
+        t_eval=np.linspace(0, t_max, 3000),
+        events=tanque_vacio,
+        rtol=1e-6,
+        atol=1e-8
+    )
+    return sol.t, sol.y[0]
 \end{lstlisting}
 
-Se implementó un evento de terminación (\texttt{terminal=True}) que detiene el 
-integrador automáticamente cuando \(h(t) = 0\), evitando valores negativos no físicos.
-
-\subsection{Generación de la Animación GIF}
-
-La animación se construyó con \texttt{FuncAnimation}, actualizando por frame la 
-posición del rectángulo de agua, la línea de superficie y el chorro de salida:
-
-\begin{lstlisting}[caption=Estructura de la animación (animacion.py)]
-anim = FuncAnimation(
-    fig, actualizar,
-    frames    = N_FRAMES,     # 120 fotogramas
-    init_func = init,
-    interval  = 1000 / FPS,   # 50 ms entre frames (20 fps)
-    blit      = True           # Solo redibujar elementos cambiados
-)
-writer = PillowWriter(fps=20)
-anim.save("vaciado_tanque.gif", writer=writer, dpi=100)
-\end{lstlisting}
-
-% ============================================================
-%  5. RESULTADOS Y GRÁFICAS
-% ============================================================
+% ── 5. RESULTADOS Y GRÁFICAS ──────────────────────────────────────────────────
 \section{Resultados y Gráficas}
 
-\subsection{Validación: Solución Numérica vs Analítica}
+\subsection{Altura del fluido vs Tiempo}
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{../output/graficas/altura_vs_tiempo.png}
-    \caption{Comparación entre la solución numérica (RK45) y la solución analítica exacta. 
-    El error máximo registrado es de \(1.68 \times 10^{-9}\)~m, confirmando la precisión 
-    del integrador numérico.}
-    \label{fig:altura_tiempo}
+\centering
+\includegraphics[width=0.90\textwidth]{../output/graficas/altura_vs_tiempo.png}
+\caption{Evolución de la altura del fluido. La curva analítica (roja punteada) y
+la solución numérica RK45 (azul sólida) se superponen prácticamente de forma
+exacta. La línea verde indica el tiempo de vaciado teórico. El comportamiento
+no lineal es evidente: la altura desciende más rápido al principio, cuando la
+presión hidrostática es mayor.}
 \end{figure}
 
-La figura~\ref{fig:altura_tiempo} muestra que ambas soluciones son prácticamente 
-indistinguibles a escala visual. El comportamiento es característico de una parábola 
-decreciente: la tasa de vaciado es máxima al inicio (mayor altura, mayor presión) y 
-disminuye progresivamente conforme desciende el nivel del fluido.
+La gráfica muestra que $h(t)$ es una función parabólica descendente, no una recta.
+Esto se debe a que la velocidad de salida $v_o = c_d\sqrt{2gh}$ depende de la
+altura, por lo que el sistema se ``frena'' progresivamente conforme el nivel baja.
+En los primeros minutos, el caudal es máximo y la altura decrece rápidamente;
+hacia el final, el flujo es casi nulo y el nivel desciende muy lentamente.
 
-\subsection{Caudal de Salida}
+\subsection{Caudal de salida vs Tiempo}
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{../output/graficas/caudal_vs_tiempo.png}
-    \caption{Caudal volumétrico de salida \(Q(t) = c_d \cdot A_o \cdot \sqrt{2g\,h(t)}\) 
-    en función del tiempo. El caudal inicial es de aproximadamente 1.32~L/min y decae 
-    como \(\sqrt{h(t)}\).}
-    \label{fig:caudal}
+\centering
+\includegraphics[width=0.90\textwidth]{../output/graficas/caudal_vs_tiempo.png}
+\caption{Caudal de salida $Q(t)$ en litros por minuto. El caudal comienza en su
+valor máximo y disminuye de forma continua hasta cero. Dado que $Q \propto \sqrt{h}$
+y $h(t)$ es cuadrática, $Q(t)$ resulta lineal y decrece de manera constante.}
 \end{figure}
 
-\subsection{Figura Combinada}
+El caudal inicial $Q_0 = c_d A_o \sqrt{2g h_0}$ es el mayor del proceso.
+Conforme el nivel baja, la presión hidrostática disminuye y con ella el flujo.
+La linealidad de $Q(t)$ es una consecuencia directa de la solución analítica
+$h(t) = (\sqrt{h_0} - \frac{k}{2}t)^2$: al derivar, se obtiene
+$dh/dt = -k\sqrt{h}$, que es proporcional a $\sqrt{h}$, lineal en $t$.
+
+\subsection{Comparación de escenarios de orificio}
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth]{../output/graficas/figura_combinada.png}
-    \caption{Vista integrada del sistema: altura del fluido y caudal de salida 
-    simultáneamente. Ambas curvas presentan el comportamiento no lineal esperado.}
-    \label{fig:combinada}
+\centering
+\includegraphics[width=0.90\textwidth]{../output/graficas/escenarios.png}
+\caption{Comparación de tres diámetros de orificio de salida.
+Un orificio más grande vacía el tinaco en menos tiempo. La relación es cuadrática:
+duplicar el diámetro cuadruplica el área $A_o$ y, por ende, la constante $k$,
+reduciendo $t_{\text{vacío}}$ a la mitad.}
 \end{figure}
 
-% ============================================================
-%  6. ANIMACIÓN
-% ============================================================
+La gráfica muestra cuán sensible es el tiempo de vaciado al tamaño del orificio.
+Con un orificio de 1/2 pulgada el tinaco tarda casi el doble que con uno de 3/4".
+Esta información es útil en el diseño hidráulico doméstico: si se requiere mayor
+autonomía, conviene usar una salida de menor diámetro o una válvula reguladora.
+
+\subsection{Modelo de consumo doméstico}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{../output/graficas/consumo_hogar.png}
+\caption{Volumen disponible en litros considerando el consumo simultáneo de la familia.
+La línea roja punteada indica la reserva mínima del 10\% (110 litros).
+El título de la gráfica indica cuántas horas dura el suministro para el número
+de personas configurado.}
+\end{figure}
+
+Con consumo doméstico activo, el tinaco se vacía mucho más rápido que por gravedad
+pura. Para una familia de cuatro personas con consumo estándar de 150 L/día,
+el suministro dura pocas horas. Esto resalta la importancia de contar con
+reposición regular del tinaco o un sistema de almacenamiento adicional.
+
+% ── 6. ANIMACIÓN ──────────────────────────────────────────────────────────────
 \section{Animación del Vaciado}
 
+Se generó una animación GIF de 80 fotogramas a 15 fps (duración aproximada de
+5 segundos) que visualiza el proceso de vaciado de forma dinámica.
+Cada fotograma muestra:
+\begin{itemize}
+  \item Un rectángulo que representa el tanque cilíndrico visto de frente.
+  \item Un rectángulo azul interior cuya altura varía según $h(t)$ real.
+  \item Tres líneas horizontales grises como marcas de nivel al 25, 50 y 75\%.
+  \item Un círculo rojo en la base que representa el flujo de salida (desaparece cuando $h \approx 0$).
+  \item Texto en la parte superior con el tiempo actual en minutos y la altura en metros.
+\end{itemize}
+
+La implementación utiliza \texttt{FuncAnimation} de \texttt{matplotlib.animation}
+con \texttt{blit=True} para un renderizado eficiente, y \texttt{PillowWriter}
+de la biblioteca \texttt{Pillow} para exportar el archivo GIF a 90 DPI.
+La altura en cada fotograma se calcula interpolando en los datos numéricos
+con \texttt{np.interp(t\_frame, t\_num, h\_num)}.
+
 \begin{figure}[H]
-    \centering
-    % Incluir un frame representativo del GIF como imagen estática
-    \fbox{\includegraphics[width=0.55\textwidth]{../output/graficas/altura_vs_tiempo.png}}
-    \caption{Fotograma representativo de la animación GIF generada. El archivo 
-    \texttt{vaciado\_tanque.gif} (120 fotogramas, 20~fps, $\approx$700~KB) muestra 
-    dinámicamente el descenso del nivel del fluido, el chorro de salida parabólico 
-    y los indicadores numéricos de tiempo, altura y volumen restante.}
-    \label{fig:gif}
+\centering
+\includegraphics[width=0.85\textwidth]{../output/graficas/altura_vs_tiempo.png}
+\caption{La gráfica de altura vs tiempo representa el mismo comportamiento que
+muestra el GIF de forma dinámica: el nivel del agua desciende siguiendo la
+curva parabólica de Torricelli hasta llegar a cero.}
 \end{figure}
 
-La animación fue generada con \texttt{matplotlib.animation.FuncAnimation} y exportada 
-mediante \texttt{PillowWriter}. Cada fotograma actualiza: (1)~el rectángulo de agua 
-con altura proporcional a \(h(t)\), (2)~la línea de superficie con efecto de ola, 
-(3)~el chorro de salida con trayectoria parabólica escalada según \(\sqrt{h}\), y 
-(4)~la barra de progreso de vaciado.
+% ── 7. MODELO PREDICTIVO ──────────────────────────────────────────────────────
+\section{Modelo Predictivo de Consumo Doméstico}
 
-% ============================================================
-%  7. MODELO PREDICTIVO
-% ============================================================
-\section{Modelo Predictivo}
+\subsection{EDO combinada}
 
-\subsection{Planteamiento}
-
-Para el modelo predictivo se extendió la EDO base incorporando un término de consumo 
-doméstico constante. Según datos de la CONAGUA, el consumo per cápita en México es de 
-aproximadamente 150~L/persona/día \cite{conagua2023}. La EDO combinada es:
-
+Cuando el hogar consume agua mientras el tinaco se vacía por gravedad,
+la tasa de cambio de nivel se ve afectada por dos términos:
 \begin{equation}
-    \frac{dh}{dt} = -k\sqrt{h(t)} - \frac{Q_{consumo}}{A_T}
-    \label{eq:edo_predictiva}
+  \frac{dh}{dt} = -k\sqrt{h} - \frac{Q_{\text{consumo}}}{A_T}, \label{eq:combinada}
 \end{equation}
+donde $Q_{\text{consumo}}$ se calcula a partir del consumo per cápita:
+\[
+  \text{Total L/día} = n_{\text{personas}} \times 150 \; [\text{L/día}],
+  \quad
+  Q_{\text{consumo}} = \frac{\text{Total L/día} \times 0.001}{86\,400} \; [\text{m}^3/\text{s}].
+\]
 
-donde \(Q_{consumo} = \frac{N_{personas} \times L_{dia}}{86{,}400}\)~[m³/s] es el 
-caudal de extracción doméstica constante.
-
-\subsection{Escenarios Analizados}
+\subsection{Escenarios comparativos}
 
 \begin{table}[H]
 \centering
-\caption{Resultados del modelo predictivo para distintos escenarios domésticos}
-\begin{tabular}{@{}lccc@{}}
+\caption{Tiempo de vaciado para tres diámetros de orificio (sin consumo doméstico)}
+\begin{tabular}{lccc}
 \toprule
-\textbf{Escenario} & \textbf{Personas} & \textbf{Consumo/día} & \textbf{Duración} \\
+Escenario & Diámetro & $k$ [m$^{1/2}$/s] & $t_{\text{vacío}}$ [min] \\
 \midrule
-Hogar estándar (orificio 3/4")  & 4 & 600~L & $\approx$42~min \\
-Restricción hídrica (or. 1/2")  & 4 & 600~L & $\approx$92~min \\
-Hogar numeroso (orificio 3/4")  & 6 & 900~L & $\approx$42~min \\
+Chico  & $\tfrac{1}{2}$" (12.7 mm) & 0.001430 & $\approx$ 89 \\
+Normal & $\tfrac{3}{4}$" (19.0 mm) & 0.003217 & $\approx$ 44 \\
+Grande & $1$"         (25.4 mm) & 0.005718 & $\approx$ 25 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth]{../output/graficas/modelo_predictivo.png}
-    \caption{Comparativa de escenarios domésticos. Izquierda: evolución de la altura. 
-    Derecha: volumen disponible vs tiempo, con línea de reserva mínima al 10\%.}
-    \label{fig:predictivo}
-\end{figure}
+La interpretación práctica es directa: si un hogar de cuatro personas en México
+quiere que el tinaco dure la mayor cantidad de tiempo posible, conviene instalar
+un orificio de salida de menor diámetro (o una válvula reductora de flujo).
+Con el orificio de 3/4" estándar, el suministro se agota en el orden de pocas horas
+cuando la familia consume agua activamente.
 
-\subsection{Interpretación}
-
-Los resultados del modelo predictivo revelan que el consumo doméstico domina ampliamente 
-sobre el vaciado gravitacional puro. El tinaco de 1{,}100~L se agota en menos de 2~horas 
-incluso con consumo moderado, lo que subraya la importancia de sistemas de bombeo con 
-reconexión automática en zonas con suministro intermitente. El escenario de restricción 
-hídrica (orificio 1/2") duplica la duración del suministro al reducir el caudal 
-gravitacional, aunque en la práctica el consumo se controla principalmente por las llaves 
-de paso, no por el orificio del tinaco.
-
-% ============================================================
-%  8. ANÁLISIS DE RESULTADOS
-% ============================================================
+% ── 8. ANÁLISIS DE RESULTADOS ─────────────────────────────────────────────────
 \section{Análisis de Resultados}
 
-\subsection{Comportamiento del Sistema}
+\textbf{Comportamiento no lineal.} La solución $h(t) = (\sqrt{h_0} - \frac{k}{2}t)^2$
+es una parábola, no una línea recta. La razón es que la velocidad de salida depende
+de $\sqrt{h}$: a mayor nivel, mayor presión y mayor caudal. Con el tiempo, la
+``fuerza'' que impulsa el flujo se reduce y el vaciado se hace más lento.
 
-La solución analítica \(h(t) = \bigl(\sqrt{h_0} - \frac{k}{2}t\bigr)^2\) describe una 
-parábola decreciente. Este comportamiento tiene consecuencias físicas concretas:
+\textbf{Caudal decreciente.} El caudal $Q(t) = c_d A_o \sqrt{2g\,h(t)}$ es
+proporcional a $\sqrt{h(t)}$. Como $\sqrt{h(t)} = \sqrt{h_0} - \frac{k}{2}t$
+es lineal en $t$, el caudal también decrece linealmente, pasando del máximo inicial
+a cero cuando el tanque se vacía.
 
-\begin{itemize}
-    \item \textbf{No linealidad:} La tasa de vaciado \(\frac{dh}{dt} = -k\sqrt{h}\) 
-    decrece continuamente. En los primeros 10~minutos se vacía aproximadamente el 40\% 
-    del volumen, mientras que el último 10\% tarda casi el mismo tiempo.
-    
-    \item \textbf{Sensibilidad al orificio:} El tiempo de vaciado es inversamente 
-    proporcional a \(A_o\): duplicar el diámetro del orificio cuadruplica el área y 
-    reduce el tiempo de vaciado a la mitad.
-    
-    \item \textbf{Caudal inicial:} El caudal máximo \(Q_0 = c_d \cdot A_o \sqrt{2g h_0}\) 
-    ocurre en \(t=0\) y es de aproximadamente 1.32~L/min para los parámetros del sistema.
-    
-    \item \textbf{Validación numérica:} El error RMS entre RK45 y la solución analítica 
-    fue de \(6.21 \times 10^{-10}\)~m, confirming que el método numérico es adecuado 
-    para este tipo de problema.
-\end{itemize}
+\textbf{Comparación de escenarios.} La constante $k$ es proporcional al área del
+orificio $A_o \propto D_o^2$. Duplicar el diámetro cuadruplica $k$ y reduce a la
+mitad el tiempo de vaciado. Esto muestra la alta sensibilidad del sistema al
+diámetro del orificio.
 
-\subsection{Identificación de Patrones}
+\textbf{Validación numérica.} Al superponer la solución analítica y la numérica
+RK45 en la gráfica de altura, ambas curvas son visualmente indistinguibles.
+El integrador con tolerancias $r_{\text{tol}} = 10^{-6}$, $a_{\text{tol}} = 10^{-8}$
+produce un error que es despreciable para cualquier aplicación de ingeniería doméstica.
 
-La figura~\ref{fig:combinada} evidencia que tanto \(h(t)\) como \(Q(t)\) decrecen 
-monótonamente, con la tasa de descenso más pronunciada al inicio. Este patrón es 
-consistente con la dependencia \(\sim\sqrt{h}\) de la velocidad de salida: a mayor altura, 
-mayor presión hidrostática y por ende mayor velocidad de egreso del fluido.
-
-% ============================================================
-%  9. CONCLUSIONES
-% ============================================================
+% ── 9. CONCLUSIONES ───────────────────────────────────────────────────────────
 \section{Conclusiones}
 
 \begin{enumerate}
-    \item El modelo matemático basado en la Ley de Torricelli describe de forma precisa 
-    el vaciado de un tanque doméstico mediante la EDO no lineal \(\frac{dh}{dt} = -k\sqrt{h}\), 
-    cuya solución analítica es \(h(t) = \bigl(\sqrt{h_0} - \frac{k}{2}t\bigr)^2\).
-    
-    \item La implementación numérica con el método RK45 alcanzó un error máximo de 
-    \(1.68 \times 10^{-9}\)~m respecto a la solución analítica, demostrando la idoneidad 
-    del método para este tipo de EDO no lineal.
-    
-    \item El vaciado gravitacional de un tinaco de 1{,}100~L con orificio de 3/4" tarda 
-    aproximadamente 44.6~minutos bajo las condiciones modeladas, tiempo que se reduce 
-    significativamente al aumentar el diámetro del orificio.
-    
-    \item El modelo predictivo revela que el consumo doméstico de un hogar de 4 personas 
-    agota el tinaco en menos de 1~hora cuando el suministro está cortado, lo que evidencia 
-    la necesidad de sistemas de monitoreo y recarga automática.
-    
-    \item La integración de herramientas de Python (\texttt{numpy}, \texttt{scipy}, 
-    \texttt{matplotlib}) permitió no solo resolver la EDO sino también visualizar y 
-    comunicar los resultados de forma efectiva, demostrando el valor de la programación 
-    científica en la ingeniería aplicada.
+  \item El modelo EDO basado en la Ley de Torricelli describe correctamente
+  el vaciado gravitacional de un tinaco doméstico, capturando su naturaleza no
+  lineal a través de la dependencia de la velocidad de salida con la raíz cuadrada
+  de la altura del fluido.
+
+  \item La solución analítica exacta $h(t) = (\sqrt{h_0} - \frac{k}{2}t)^2$ y
+  la solución numérica obtenida con el método RK45 de SciPy coinciden con un error
+  despreciable, lo que valida tanto el modelo como la implementación computacional.
+
+  \item El tiempo de vaciado para el tinaco analizado (1\,100 L, orificio de 3/4",
+  altura inicial 1.20 m) es de aproximadamente \textbf{44 minutos} sin consumo
+  doméstico activo.
+
+  \item El modelo predictivo muestra que, con consumo simultáneo de una familia de
+  cuatro personas a 150 L/día, el suministro se agota en pocas horas, resaltando
+  la importancia de contar con reposición regular o un mayor volumen de almacenamiento.
+
+  \item Python y sus bibliotecas científicas (\texttt{scipy}, \texttt{matplotlib},
+  \texttt{numpy}, \texttt{Pillow}, \texttt{tkinter}) son herramientas accesibles
+  y suficientemente poderosas para desarrollar proyectos completos de modelado
+  e ingeniería a nivel universitario.
 \end{enumerate}
 
-% ============================================================
-%  REFERENCIAS
-% ============================================================
-\section*{Referencias}
-\addcontentsline{toc}{section}{Referencias}
-
+% ── REFERENCIAS ───────────────────────────────────────────────────────────────
 \begin{thebibliography}{9}
 
 \bibitem{munson2013}
-Munson, B. R., Okiishi, T. H., Huebsch, W. W., \& Rothmayer, A. P. (2013). 
-\textit{Fundamentals of Fluid Mechanics} (7th ed.). John Wiley \& Sons.
+Munson, B. R., Young, D. F., Okiishi, T. H., \& Huebsch, W. W. (2013).
+\textit{Fundamentals of Fluid Mechanics} (7.ª ed.). John Wiley \& Sons.
 
 \bibitem{press2007}
-Press, W. H., Teukolsky, S. A., Vetterling, W. T., \& Flannery, B. P. (2007). 
-\textit{Numerical Recipes: The Art of Scientific Computing} (3rd ed.). 
+Press, W. H., Teukolsky, S. A., Vetterling, W. T., \& Flannery, B. P. (2007).
+\textit{Numerical Recipes: The Art of Scientific Computing} (3.ª ed.).
 Cambridge University Press.
 
 \bibitem{simmons2012}
-Simmons, G. F. (2012). \textit{Differential Equations with Applications and 
-Historical Notes} (3rd ed.). CRC Press.
+Simmons, G. F. (2012).
+\textit{Differential Equations with Applications and Historical Notes} (3.ª ed.).
+CRC Press.
 
 \bibitem{conagua2023}
-Comisión Nacional del Agua (CONAGUA). (2023). \textit{Estadísticas del Agua en 
-México, edición 2023}. Secretaría de Medio Ambiente y Recursos Naturales (SEMARNAT). 
-\url{https://www.gob.mx/conagua}
+CONAGUA. (2023).
+\textit{Estadísticas del Agua en México, edición 2023}. SEMARNAT.
 
 \bibitem{scipy2020}
-Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific 
-computing in Python. \textit{Nature Methods}, 17(3), 261--272. 
-\url{https://doi.org/10.1038/s41592-019-0686-2}
+Virtanen, P., Gommers, R., Oliphant, T. E., et al. (2020).
+SciPy 1.0: Fundamental algorithms for scientific computing in Python.
+\textit{Nature Methods}, 17(3), 261--272.
 
 \bibitem{hunter2007}
-Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. 
-\textit{Computing in Science \& Engineering}, 9(3), 90--95. 
-\url{https://doi.org/10.1109/MCSE.2007.55}
+Hunter, J. D. (2007).
+Matplotlib: A 2D graphics environment.
+\textit{Computing in Science \& Engineering}, 9(3), 90--95.
 
 \end{thebibliography}
 

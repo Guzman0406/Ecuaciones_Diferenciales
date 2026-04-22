@@ -1,34 +1,55 @@
-# Modelado y Simulación del Vaciado de un Tanque
-## Proyecto EDO — Universidad Politécnica de Chiapas
+# Simulación de Vaciado de Tinaco — EDO y Ley de Torricelli
 
-### Estructura del proyecto
+Proyecto universitario que modela el vaciado gravitacional de un tinaco doméstico usando
+la EDO `dh/dt = -k·√h` (Ley de Torricelli), resuelta analítica y numéricamente con RK45.
+Incluye interfaz gráfica Tkinter, 4 gráficas PNG, animación GIF y modelo de consumo doméstico.
+
+## Estructura de carpetas
+
 ```
 tanque_edo/
 ├── src/
-│   ├── config.py              # Parámetros físicos del sistema
-│   ├── modelo.py              # EDO + solución numérica y analítica
-│   ├── graficas.py            # Visualizaciones estáticas
-│   ├── animacion.py           # Animación GIF
-│   ├── modelo_predictivo.py   # Modelo de consumo doméstico
-│   └── main.py                # Punto de entrada principal
+│   ├── interfaz.py        ← ventana Tkinter de parámetros
+│   ├── calculos.py        ← matemática y resolución numérica
+│   ├── graficas.py        ← 4 gráficas PNG
+│   ├── animacion.py       ← animación GIF
+│   └── main.py            ← orquestador principal
 ├── output/
-│   ├── graficas/              # PNGs generados
-│   └── gif/                   # Animación GIF
+│   ├── graficas/          ← se crea automáticamente
+│   └── gif/               ← se crea automáticamente
 ├── latex/
-│   └── reporte.tex            # Reporte técnico en LaTeX
+│   └── reporte.tex
 ├── requirements.txt
 └── README.md
 ```
 
-### Instalación y ejecución
+## Instalación
+
 ```bash
 pip install -r requirements.txt
-cd src
-python main.py          # Ejecución completa (incluye GIF)
-python main.py --no-gif # Sin animación (más rápido)
 ```
 
-### Tecnologías
-- Python 3.10+
-- numpy, scipy, matplotlib, Pillow
-- Método numérico: Runge-Kutta 45 (RK45)
+## Ejecución
+
+```bash
+cd src
+python main.py
+```
+
+## Archivos que genera automáticamente
+
+| Archivo | Descripción |
+|---|---|
+| `output/graficas/altura_vs_tiempo.png` | Numérica vs analítica |
+| `output/graficas/caudal_vs_tiempo.png` | Q(t) en L/min |
+| `output/graficas/escenarios.png` | 3 diámetros de orificio |
+| `output/graficas/consumo_hogar.png` | Volumen con consumo doméstico |
+| `output/gif/vaciado_tanque.gif` | Animación 80 frames |
+
+## Compilar reporte LaTeX
+
+```bash
+cd latex
+pdflatex reporte.tex
+pdflatex reporte.tex
+```
