@@ -41,12 +41,15 @@ def _ejecutar_todo(root, p, p_der):
 
 def _presionar_ejecutar(root, vars, p_der, lbl_v):
     try:
-        nom = {"d_tanque": "Tanque", "d_orificio": "Orificio", "h0": "Altura h0", "cd": "Coef. Descarga", 
+        nom = {"d_tanque": "Tanque", "d_orificio": "Orificio", "h0": "Altura h0", "cd": "cd", 
                "g": "Gravedad", "personas": "Personas", "consumo_dia": "Consumo", "litros_tanque": "Capacidad"}
-        p = {k: (int(v.get()) if k=="personas" else float(v.get())) for k,v in vars.items()}
+        try:
+            p = {k: (int(v.get()) if k=="personas" else float(v.get())) for k,v in vars.items()}
+        except ValueError: raise ValueError("Por favor, ingresa solo números.")
+        
         for k, v in p.items():
             if v <= 0: raise ValueError(f"'{nom[k]}' debe ser > 0")
-        if p["cd"] > 1: raise ValueError("cd debe ser entre 0 y 1.")
+        if p["cd"] > 1: raise ValueError("cd debe ser entre 0.1 y 1.0")
         if p["d_orificio"] >= p["d_tanque"]: raise ValueError("Orificio debe ser menor al Tanque.")
         
         at, ao = math.pi*(p["d_tanque"]/2)**2, math.pi*(p["d_orificio"]/2)**2
@@ -55,7 +58,9 @@ def _presionar_ejecutar(root, vars, p_der, lbl_v):
         root.geometry("1380x680")
         lbl_v.config(text="✓ Parámetros listos", fg="#a6e3a1")
         _ejecutar_todo(root, p, p_der)
-    except Exception as e: messagebox.showerror("Error", str(e))
+    except Exception as e: 
+        lbl_v.config(text="✗ Error en datos", fg="#f38ba8")
+        messagebox.showerror("Error", str(e))
 
 def mostrar_ayuda():
     prob = ("PROBLEMÁTICA:\nEn México el agua es intermitente en muchas regiones. Los hogares dependen de tinacos "
